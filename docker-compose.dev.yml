@@ -2,7 +2,7 @@ services:
   knmfproposalminer:
     build:
       context: .
-    image: mstarman/knmfproposalminer:0.1.9
+    image: mstarman/knmfproposalminer:1.0.0
     env_file:
       - ./.env
     ports:

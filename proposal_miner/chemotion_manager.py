@@ -1,5 +1,5 @@
 from chemotion_api import Instance, ResearchPlan
-from chemotion_api.collection import Collection, SyncPermission
+from chemotion_api.collection import Collection, CollectionSharePermission
 from chemotion_api.user import Group, Person
 
 import psycopg2
@@ -31,7 +31,11 @@ class Chemotion:
 
     def new_collection(self, group: list[Person], key: str) -> Collection:
         col: Collection = self.instance.get_root_collection().get_or_create_collection(key)
-        col.share(SyncPermission.PassOwnership, *group)
+        # ELN 4 rejects the whole request if the owner of the collection is among the users
+        owner_id = self.instance.get_user().id
+        group = [user for user in group if user.id != owner_id]
+        if len(group) > 0:
+            col.share(CollectionSharePermission.ManageShares, *group, detail_level=10)
         return col
 
     def get_all_user(self) -> dict[str, Person]:
